@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Preview/">
+    <File Path="scope\index.html" />
+  </Folder>
+  <Project Path="LookingAtTrees.fsproj" />
+</Solution>

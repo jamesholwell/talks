@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>retroscope</title>
+    <style>
+        body {
+            background-color: black;
+
+            font-family: Arial, sans-serif;
+            color: white;
+
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            
+            perspective: 500px;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0%;
+            left: 0%;
+            bottom: 0%;
+            right: 0%;
+            background-image: 
+                radial-gradient(1px 1px at 88% 85%, white, transparent),
+                radial-gradient(1px 1px at 70% 20%, white, transparent),
+                radial-gradient(1px 1px at 45% 67%, white, transparent),
+                radial-gradient(1px 1px at 22% 89%, white, transparent),
+                radial-gradient(1px 1px at 69% 32%, white, transparent),
+                radial-gradient(1px 1px at 84% 16%, white, transparent),
+                radial-gradient(1px 1px at 80% 40%, white, transparent),
+                radial-gradient(1px 1px at 32% 58%, white, transparent),
+                radial-gradient(1px 1px at 57% 48%, white, transparent),
+                radial-gradient(1px 1px at 83% 77%, white, transparent),
+                radial-gradient(1px 1px at 88% 41%, white, transparent),
+                radial-gradient(1px 1px at 42% 4%, white, transparent),
+                radial-gradient(1px 1px at 57% 61%, white, transparent),
+                radial-gradient(1px 1px at 7% 10%, white, transparent),
+                radial-gradient(1px 1px at 85% 54%, white, transparent),
+                radial-gradient(1px 1px at 45% 24%, white, transparent),
+                radial-gradient(1px 1px at 53% 100%, white, transparent),
+                radial-gradient(1px 1px at 46% 9%, white, transparent),
+                radial-gradient(1px 1px at 13% 69%, white, transparent),
+                radial-gradient(1px 1px at 60% 7%, white, transparent),
+                radial-gradient(1px 1px at 6% 100%, white, transparent);
+            background-size: 450px 450px;
+            background-repeat: repeat;
+            animation: warp 30s linear infinite;
+            z-index: -1;
+            transform-origin: center center;
+        }
+
+        body::after {
+            background-image: 
+                radial-gradient(1px 1px at 68% 18%, white, transparent),
+                radial-gradient(1px 1px at 83% 19%, white, transparent),
+                radial-gradient(1px 1px at 47% 17%, white, transparent),
+                radial-gradient(1px 1px at 84% 68%, white, transparent),
+                radial-gradient(1px 1px at 80% 99%, white, transparent),
+                radial-gradient(1px 1px at 84% 31%, white, transparent),
+                radial-gradient(1px 1px at 98% 46%, white, transparent),
+                radial-gradient(1px 1px at 36% 70%, white, transparent),
+                radial-gradient(1px 1px at 24% 71%, white, transparent),
+                radial-gradient(1px 1px at 36% 77%, white, transparent),
+                radial-gradient(1px 1px at 74% 65%, white, transparent),
+                radial-gradient(1px 1px at 8% 42%, white, transparent),
+                radial-gradient(1px 1px at 35% 10%, white, transparent),
+                radial-gradient(1px 1px at 89% 0%, white, transparent),
+                radial-gradient(1px 1px at 87% 78%, white, transparent),
+                radial-gradient(1px 1px at 31% 57%, white, transparent),
+                radial-gradient(1px 1px at 15% 38%, white, transparent),
+                radial-gradient(1px 1px at 27% 99%, white, transparent),
+                radial-gradient(1px 1px at 36% 51%, white, transparent),
+                radial-gradient(1px 1px at 7% 82%, white, transparent),
+                radial-gradient(1px 1px at 4% 48%, white, transparent);
+            background-size: 550px 550px;
+            animation: warp 30s linear infinite;
+            animation-delay: 10s;
+            opacity: 0;
+        }
+
+        @keyframes warp {
+            from {
+                transform: scale(1) translateZ(0);
+                opacity: 0;
+            }
+            30% {
+                opacity: 1;
+            }
+            95% {
+                transform: scale(1.5) translateZ(500px);
+            }
+            to {
+                transform: scale(1.5) translateZ(500px);
+                opacity: 0;
+            }
+        }
+
+        #title {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            width: auto;
+
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 20px;
+
+            margin: 0;
+            padding: 0;
+
+            opacity: 0.5;
+        }
+
+        #connection-status {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            width: auto;
+
+            font-size: 8px;
+            line-height: 10px;
+            text-align: right;
+
+            text-transform: uppercase;
+
+            cursor: pointer;
+
+            margin: 0;
+            padding: 0;
+
+            opacity: 0.5;
+            transition: opacity 1s ease-in-out;
+        }
+
+        #connection-status.connected {
+            animation: fadeOut 2s ease-in-out 2s forwards;
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        #canvas {
+            width: 100vw;
+            height: 100vh;
+
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            overflow: hidden; 
+        }
+    </style>
+</head>
+<body>
+    <h1 id="title"></h1>
+    <div id="connection-status" onclick="location.reload()" title="Reload Page"></div>
+
+    <svg id="canvas" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMin meet">
+
+    </svg>
+
+    <script src="signalr.min.js"></script>
+    <script>
+        "use strict";
+
+        (function() {
+    
+            var reconnectionPolicy = [
+                0, 500, 1000, 1500, 2000, 5000, 10000, 10000, 10000, 10000, 10000,
+                30000, 30000, 30000, 30000, 60000, 60000
+            ];
+    
+            var connection = new signalR.HubConnectionBuilder()
+                .withUrl("https://localhost:44300/scope", {
+                    skipNegotiation: true,
+                    transport: signalR.HttpTransportType.WebSockets
+                })
+                .withAutomaticReconnect(reconnectionPolicy)
+                .build();
+    
+            connection.onclose(() => updateStatus("Disconnected"));
+            connection.onreconnecting(() => updateStatus("Reconnecting..."));
+            connection.onreconnected(() => updateStatus("Connected"));
+    
+            function updateStatus(status) {
+                var statusElement = document.getElementById("connection-status");
+                if (!statusElement) return;
+    
+                statusElement.textContent = status;
+    
+                if (status === "Connected")
+                    statusElement.classList.add("connected");
+                else
+                    statusElement.classList.remove("connected");
+            }
+    
+            connection.start()
+                .then(() => updateStatus("Connected"))
+                .catch(() => updateStatus("Failed to connect"));
+    
+            connection.on("Title", (message) =>
+                document.getElementById("title").textContent = message);
+    
+            connection.on("Clear", () =>
+                document.getElementById("canvas").innerHTML = "");
+    
+            const svgParser = new DOMParser();
+            const allowedTags = new Set([
+                'svg',
+                'line', 'rect', 'circle', 'ellipse', 'polygon', 'polyline',
+                'path', 'text', 'tspan', 'g', 'defs', 'clipPath', 'mask',
+                'linearGradient', 'radialGradient', 'stop', 'pattern',
+                'image', 'use', 'symbol', 'marker', 'foreignObject'
+            ]);
+    
+            // excludes event handlers, href and any other potentially dangerous attributes
+            const allowedAttributes = new Set([
+                'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry',
+                'width', 'height', 'd', 'points',
+                'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset',
+                'fill', 'fill-opacity', 'fill-rule',
+                'opacity',
+                'transform',
+                'text-anchor', 'font-family', 'font-size', 'font-weight', 'font-style',
+                'marker-start', 'marker-mid', 'marker-end'
+            ]);
+    
+            const canvas = document.getElementById("canvas")
+            connection.on("Draw", (drawable) => {
+                const doc = svgParser.parseFromString(drawable, 'image/svg+xml');
+    
+                // allows only a safe subset of SVG tags and attributes
+                for (const element of doc.documentElement.querySelectorAll('*')) {
+                    if (!allowedTags.has(element.tagName.toLowerCase()))
+                        return;
+    
+                    for (const attr of element.attributes)
+                        if (!allowedAttributes.has(attr.name.toLowerCase()))
+                            return;
+    
+                    const adopted = document.adoptNode(element);
+                    canvas.appendChild(adopted);
+                }
+            });
+
+            const initialViewBox = { x: 0, y: 0, width: 1024, height: 1024 };
+            let viewBox = { ...initialViewBox };
+            let isPanning = false;
+            let startPoint = { x: 0, y: 0 };
+
+            function updateViewBox() {
+                canvas.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
+            }
+
+            function resetViewBox() {
+                viewBox = { ...initialViewBox };
+                updateViewBox();
+            }
+
+            function getMousePosition(evt) {
+                const CTM = canvas.getScreenCTM();
+                return {
+                    x: (evt.clientX - CTM.e) / CTM.a,
+                    y: (evt.clientY - CTM.f) / CTM.d
+                };
+            }
+
+            // zooming
+            canvas.addEventListener('wheel', function(evt) {
+                evt.preventDefault();
+
+                const mousePos = getMousePosition(evt);
+                const zoomFactor = evt.deltaY > 0 ? 1.1 : 0.9;
+
+                // calculate new viewport
+                const newWidth = viewBox.width * zoomFactor;
+                const newHeight = viewBox.height * zoomFactor;
+
+                // orient viewport centre on mouse position
+                viewBox.x += (mousePos.x - viewBox.x) * (1 - zoomFactor);
+                viewBox.y += (mousePos.y - viewBox.y) * (1 - zoomFactor);
+
+                viewBox.width = newWidth;
+                viewBox.height = newHeight;
+
+                updateViewBox();
+            });
+
+            // panning
+            canvas.addEventListener('mousedown', function(evt) {
+                isPanning = true;
+                startPoint = getMousePosition(evt);
+                canvas.style.cursor = 'grabbing';
+            });
+
+            canvas.addEventListener('mousemove', function(evt) {
+                if (!isPanning) return;
+
+                evt.preventDefault();
+                const currentPoint = getMousePosition(evt);
+
+                viewBox.x -= (currentPoint.x - startPoint.x);
+                viewBox.y -= (currentPoint.y - startPoint.y);
+
+                updateViewBox();
+                startPoint = getMousePosition(evt);
+            });
+
+            canvas.addEventListener('mouseup', function() {
+                isPanning = false;
+                canvas.style.cursor = 'grab';
+            });
+
+            canvas.addEventListener('mouseleave', function() {
+                isPanning = false;
+                canvas.style.cursor = 'default';
+            });
+
+            // reset viewbox on double click
+            canvas.addEventListener('dblclick', function(evt) {
+                evt.preventDefault();
+                resetViewBox();
+            });
+
+            // show appopriate cursor
+            canvas.style.cursor = 'grab';
+        })();
+
+    </script>
+</body>
+</html>
